@@ -154,5 +154,6 @@ var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpper
 var url=document.getElementById("url").value.trim();
 if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
 if(!fromTest)msg("Gönderiliyor...","#38bdf8");
-var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
-var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));
+try{
+  var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
+  var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));
