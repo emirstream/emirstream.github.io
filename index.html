@@ -2,97 +2,86 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EmirStream Cloud</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#070b14;color:#f1f5f9;min-height:100vh;display:flex;justify-content:center;padding:10px}
-.box{width:100%;max-width:420px}
+body{font-family:sans-serif;background:#070b14;color:#f1f5f9;display:flex;justify-content:center;padding:12px}
+.box{width:100%;max-width:410px}
 .hdr{text-align:center;margin-bottom:10px}
 .logo{font-size:20px;font-weight:800;color:#38bdf8}
-.sub{font-size:11px;color:#94a3b8}
-.card{background:#111928;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:10px}
+.card{background:#111928;border:1px solid #1e293b;border-radius:14px;padding:14px;margin-bottom:10px}
 .ttl{font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:7px;display:flex;justify-content:space-between}
 .devs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.chip{background:#1e293b;border:1px solid #38bdf8;color:#e0f2fe;padding:5px 10px;border-radius:8px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chip{background:#1e293b;border:1px solid #38bdf8;color:#e0f2fe;padding:5px 9px;border-radius:8px;font-size:12px;cursor:pointer}
 .chip.act{background:#0ea5e9;color:#fff}
 .row{display:flex;gap:6px}
-input{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:13px}
-.bsm{background:#312e81;border:1px solid #6366f1;color:#c7d2fe;border-radius:10px;padding:0 11px;font-size:12px;cursor:pointer;white-space:nowrap}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0f172a;padding:5px;border-radius:11px;margin:10px 0}
-.tab{padding:9px 4px;text-align:center;border-radius:8px;font-size:13px;font-weight:700;color:#94a3b8;cursor:pointer;border:none;background:transparent}
+input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:13px}
+.bsm{background:#312e81;border:1px solid #6366f1;color:#c7d2fe;border-radius:9px;padding:0 10px;font-size:12px;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0f172a;padding:5px;border-radius:10px;margin:10px 0}
+.tab{padding:9px;text-align:center;border-radius:8px;font-size:13px;font-weight:700;color:#94a3b8;cursor:pointer;border:none;background:transparent}
 .tab.act{background:#0ea5e9;color:#fff}
 .fld{margin-bottom:9px}
 .fld label{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
-.pbar{text-align:right;margin-top:4px}
-.plink{font-size:11px;color:#38bdf8;cursor:pointer;text-decoration:underline;background:none;border:none}
-.bsend{width:100%;padding:12px;border:none;border-radius:11px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
-.bforce{width:100%;padding:9px;border:1px solid #f59e0b;border-radius:10px;background:#451a03;color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;display:none}
+.bsend{width:100%;padding:12px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
+.bforce{width:100%;padding:9px;border:1px solid #f59e0b;border-radius:9px;background:#451a03;color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;display:none}
 .st{margin-top:10px;text-align:center;font-size:12px;font-weight:600;padding:9px;border-radius:9px;display:none}
-.hitem{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
-.bmini{padding:5px 8px;border-radius:7px;font-size:11px;border:none;cursor:pointer;background:#1e3a8a;color:#93c5fd;margin-left:4px}
-.hid{display:none!important}
+.hitem{background:#0f172a;border:1px solid #1e293b;border-radius:9px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.bmini{padding:5px 8px;border-radius:6px;font-size:11px;border:none;cursor:pointer;background:#1e3a8a;color:#93c5fd;margin-left:4px}
+.hid{display:none}
 </style>
 </head>
 <body>
 <div class="box">
-<div class="hdr"><div class="logo">⚡ EMIRSTREAM CLOUD</div><div class="sub">Otomatik Hesap Testi & Cihaz Aktarımı</div></div>
+<div class="hdr"><div class="logo">⚡ EMIRSTREAM CLOUD</div></div>
 <div class="card">
-<div class="ttl"><span>📺 Hedef Cihaz (MAC)</span></div>
+<div class="ttl"><span>📺 HEDEF CİHAZ (MAC)</span></div>
 <div class="devs" id="devList"></div>
-<div class="row"><input type="text" id="mac" placeholder="MAC (00:1A:79:AB:CD:EF)"><button type="button" class="bsm" id="bSave">+ Kaydet</button></div>
+<div class="row"><input type="text" id="mac" placeholder="MAC (00:1A:79:AB:CD:EF)"><button type="button" class="bsm" onclick="saveD()">+ Kaydet</button></div>
 </div>
 <div class="card">
-<div class="ttl"><span>📡 Hesap Bilgileri</span></div>
+<div class="ttl"><span>📡 HESAP BİLGİLERİ</span></div>
 <div class="tabs">
-<button type="button" class="tab act" id="t-M3U">M3U</button>
-<button type="button" class="tab" id="t-XTREAM">Xtream</button>
-<button type="button" class="tab" id="t-STALKER">Stalker</button>
+<button type="button" class="tab act" id="t-M3U" onclick="setM('M3U')">M3U</button>
+<button type="button" class="tab" id="t-XTREAM" onclick="setM('XTREAM')">Xtream</button>
+<button type="button" class="tab" id="t-STALKER" onclick="setM('STALKER')">Stalker</button>
 </div>
 <div class="fld"><label>Hesap Adı</label><input type="text" id="accName" placeholder="Örn: Spor Paketi"></div>
-<div class="fld"><label id="uLbl">Tam M3U Linki</label><input type="text" id="url" placeholder="http://sunucu:8080/get.php?...">
-<div class="pbar" id="pBar"><button type="button" class="plink" id="bParse">✨ M3U Linkini Xtream Yap</button></div></div>
+<div class="fld"><label id="uLbl">Tam M3U Linki</label><input type="text" id="url" placeholder="http://sunucu:8080/get.php?..."></div>
 <div class="fld hid" id="uDiv"><label id="usrLbl">Kullanıcı Adı</label><input type="text" id="user"></div>
 <div class="fld hid" id="pDiv"><label>Şifre</label><input type="text" id="pass"></div>
-<button type="button" class="bsend" id="bSend">🔍 Kontrol Et ve Gönder</button>
-<button type="button" class="bforce" id="bForce">⚠️ Yine de Zorla Gönder</button>
+<button type="button" class="bsend" onclick="checkSend()">🔍 Kontrol Et ve Gönder</button>
+<button type="button" class="bforce" id="bForce" onclick="sendNow()">⚠️ Yine de Zorla Gönder</button>
 <div class="st" id="st"></div>
 </div>
 <div class="card hid" id="hCard">
-<div class="ttl"><span>🕒 Gönderim Geçmişi</span><span style="cursor:pointer" id="bClr">Temizle</span></div>
+<div class="ttl"><span>🕒 GEÇMİŞ</span><span style="cursor:pointer" onclick="clrH()">Temizle</span></div>
 <div id="hList"></div>
 </div>
 </div>
 <script>
-var mode="M3U",devs=[],hist=[];
-try{devs=JSON.parse(localStorage.getItem("emir_devs")||"[]");hist=JSON.parse(localStorage.getItem("emir_hist")||"[]");}catch(e){}
+var mode="M3U",devs=JSON.parse(localStorage.getItem("emir_devs")||"[]"),hist=JSON.parse(localStorage.getItem("emir_hist")||"[]");
 function setM(m){
 mode=m;document.getElementById("bForce").style.display="none";
-["M3U","XTREAM","STALKER"].forEach(function(x){document.getElementById("t-"+x).className="tab"+(x===m?" act":"");});
-var uDiv=document.getElementById("uDiv"),pDiv=document.getElementById("pDiv"),uLbl=document.getElementById("uLbl"),usrLbl=document.getElementById("usrLbl"),pBar=document.getElementById("pBar");
-if(m==="M3U"){uLbl.innerText="Tam M3U Linki";uDiv.classList.add("hid");pDiv.classList.add("hid");pBar.classList.remove("hid");}
-else if(m==="XTREAM"){uLbl.innerText="Sunucu URL";usrLbl.innerText="Kullanıcı Adı";uDiv.classList.remove("hid");pDiv.classList.remove("hid");pBar.classList.remove("hid");}
-else{uLbl.innerText="Stalker Portal URL";usrLbl.innerText="Portal MAC";uDiv.classList.remove("hid");pDiv.classList.add("hid");pBar.classList.add("hid");}
+document.getElementById("t-M3U").className="tab"+(m==="M3U"?" act":"");
+document.getElementById("t-XTREAM").className="tab"+(m==="XTREAM"?" act":"");
+document.getElementById("t-STALKER").className="tab"+(m==="STALKER"?" act":"");
+var uDiv=document.getElementById("uDiv"),pDiv=document.getElementById("pDiv"),uLbl=document.getElementById("uLbl"),usrLbl=document.getElementById("usrLbl");
+if(m==="M3U"){uLbl.innerText="Tam M3U Linki";uDiv.classList.add("hid");pDiv.classList.add("hid");}
+else if(m==="XTREAM"){uLbl.innerText="Sunucu URL";usrLbl.innerText="Kullanıcı Adı";uDiv.classList.remove("hid");pDiv.classList.remove("hid");}
+else{uLbl.innerText="Stalker Portal URL";usrLbl.innerText="Portal MAC";uDiv.classList.remove("hid");pDiv.classList.add("hid");}
 }
-document.getElementById("t-M3U").onclick=function(){setM("M3U");};
-document.getElementById("t-XTREAM").onclick=function(){setM("XTREAM");};
-document.getElementById("t-STALKER").onclick=function(){setM("STALKER");};
-document.getElementById("bParse").onclick=function(){
-try{var u=new URL(document.getElementById("url").value.trim());var un=u.searchParams.get("username"),pw=u.searchParams.get("password");
-if(un&&pw){setM("XTREAM");document.getElementById("url").value=u.origin;document.getElementById("user").value=un;document.getElementById("pass").value=pw;msg("✅ Xtream olarak çözüldü!","#34d399");}
-else{msg("⚠️ Linkte şifre bulunamadı.","#f87171");}}catch(e){msg("⚠️ Geçersiz link.","#f87171");}
-};
-document.getElementById("bSave").onclick=function(){
-var mac=document.getElementById("mac").value.trim().toUpperCase();if(!mac)return msg("❌ MAC yazın.","#f87171");
+function saveD(){
+var mac=document.getElementById("mac").value.trim().toUpperCase();if(!mac)return msg("MAC yazın","#f87171");
 var nm=prompt("Cihaz adı:","Salon TV");if(!nm)return;
 devs=devs.filter(function(d){return d.mac!==mac;});devs.push({name:nm,mac:mac});localStorage.setItem("emir_devs",JSON.stringify(devs));renDev();
-};
+}
 function renDev(){
 var l=document.getElementById("devList");l.innerHTML="";var cm=document.getElementById("mac").value.trim().toUpperCase();
 devs.forEach(function(d,i){
-var c=document.createElement("div");c.className="chip"+(d.mac===cm?" act":"");c.innerText="📺 "+d.name+" ";
+var c=document.createElement("div");c.className="chip"+(d.mac===cm?" act":"");c.innerText=d.name+" ";
 c.onclick=function(){document.getElementById("mac").value=d.mac;renDev();};
-var x=document.createElement("b");x.innerText="×";x.onclick=function(e){e.stopPropagation();devs.splice(i,1);localStorage.setItem("emir_devs",JSON.stringify(devs));renDev();};
+var x=document.createElement("b");x.innerText=" ×";x.onclick=function(e){e.stopPropagation();devs.splice(i,1);localStorage.setItem("emir_devs",JSON.stringify(devs));renDev();};
 c.appendChild(x);l.appendChild(c);
 });
 }
@@ -101,30 +90,48 @@ var c=document.getElementById("hCard"),l=document.getElementById("hList");l.inne
 if(!hist.length){c.classList.add("hid");return;}c.classList.remove("hid");
 hist.forEach(function(h,i){
 var d=document.createElement("div");d.className="hitem";
-d.innerHTML="<div style='overflow:hidden'><div style='font-size:13px;font-weight:700'>"+h.name+" ("+h.mode+")</div><div style='font-size:10px;color:#94a3b8'>"+h.url+"</div></div>";
+d.innerHTML="<div><b>"+h.name+"</b> ("+h.mode+")<br><small>"+h.url+"</small></div>";
 var b1=document.createElement("button");b1.className="bmini";b1.innerText="Doldur";b1.onclick=function(){setM(h.mode);document.getElementById("accName").value=h.name;document.getElementById("url").value=h.url;document.getElementById("user").value=h.user||"";document.getElementById("pass").value=h.pass||"";};
 var b2=document.createElement("button");b2.className="bmini";b2.innerText="Sil";b2.onclick=function(){hist.splice(i,1);localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();};
 var box=document.createElement("div");box.appendChild(b1);box.appendChild(b2);d.appendChild(box);l.appendChild(d);
 });
 }
-document.getElementById("bClr").onclick=function(){hist=[];localStorage.removeItem("emir_hist");renHist();};
+function clrH(){hist=[];localStorage.removeItem("emir_hist");renHist();}
 function msg(t,col){var s=document.getElementById("st");s.style.display="block";s.style.color=col;s.style.background="#0f172a";s.innerHTML=t;}
 async function getP(u){
 var ps=["https://allorigins.win"+encodeURIComponent(u),"https://corsproxy.io?"+encodeURIComponent(u)];
 for(var i=0;i<ps.length;i++){try{var r=await fetch(ps[i]);if(r.ok)return await r.text();}catch(e){}}return null;
 }
-document.getElementById("bSend").onclick=async function(){
+async function checkSend(){
 var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
 var url=document.getElementById("url").value.trim().replace(/\/+$/,"");
 var usr=document.getElementById("user").value.trim(),pwd=document.getElementById("pass").value.trim();
 document.getElementById("bForce").style.display="none";
-if(!mac||!url)return msg("❌ MAC ve URL doldurun!","#f87171");
-msg("🔍 Hesap kontrol ediliyor...","#38bdf8");
+if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
+msg("Kontrol ediliyor...","#38bdf8");
 if(mode==="XTREAM"){
 var txt=await getP(url+"/player_api.php?username="+encodeURIComponent(usr)+"&password="+encodeURIComponent(pwd));
-if(!txt){document.getElementById("bForce").style.display="block";return msg("⚠️ Sunucu yanıt vermedi. Zorla gönderebilirsiniz.","#fbbf24");}
+if(!txt){document.getElementById("bForce").style.display="block";return msg("Sunucu yanıt vermedi. Zorla gönderebilirsiniz.","#fbbf24");}
 try{var j=JSON.parse(txt);if(j.user_info&&j.user_info.auth==1&&j.user_info.status==="Active"){
 var exp=j.user_info.exp_date&&j.user_info.exp_date!=="null"?new Date(parseInt(j.user_info.exp_date)*1000).toLocaleDateString("tr-TR"):"Sınırsız";
-await sendNow("✅ AKTİF (Bitiş: "+exp+") - Cihaza Gönderildi!");
-}else{document.getElementById("bForce").style.display="block";msg("❌ HESAP PASİF VEYA HATALI!","#f87171");}}catch(e){document.getElementById("bForce").style.display="block";msg("❌ Geçersiz yanıt!","#f87171");}
+await sendNow("AKTİF (Bitiş: "+exp+") - Cihaza Gönderildi!");
+}else{document.getElementById("bForce").style.display="block";msg("HESAP PASİF VEYA HATALI!","#f87171");}}catch(e){document.getElementById("bForce").style.display="block";msg("Geçersiz yanıt!","#f87171");}
 }else if(mode==="M3U"){
+var m=await getP(url);if(m&&m.indexOf("#EXTM3U")!==-1)await sendNow("M3U AKTİF - Cihaza Gönderildi!");
+else{document.getElementById("bForce").style.display="block";msg("M3U ÇALIŞMIYOR!","#f87171");}
+}else{
+var p=await getP(url);if(p!==null)await sendNow("STALKER AKTİF - Cihaza Gönderildi!");
+else{document.getElementById("bForce").style.display="block";msg("Kontrol edilemedi. Zorla gönderebilirsiniz.","#fbbf24");}
+}
+}
+async function sendNow(okMsg){
+var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
+var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:document.getElementById("url").value.trim(),user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
+var res=await fetch("https://ntfy.sh_"+mac,{method:"POST",body:JSON.stringify({target_mac:mac,accounts:[obj]})});
+if(res.ok){document.getElementById("bForce").style.display="none";hist.unshift(obj);if(hist.length>15)hist.pop();localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();msg(okMsg||"Cihaza Gönderildi! Ekranda Evet Al basın.","#34d399");}
+else msg("Gönderim hatası!","#f87171");
+}
+renDev();renHist();
+</script>
+</body>
+</html>
