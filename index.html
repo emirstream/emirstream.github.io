@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmirStream - TV & Cihaza Uzaktan Hesap Gönder</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; }
+        .card { background: #1e293b; padding: 24px; border-radius: 16px; width: 100%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        h2 { margin-top: 0; color: #38bdf8; text-align: center; font-size: 22px; }
+        label { display: block; margin-top: 14px; font-size: 13px; color: #94a3b8; font-weight: 600; }
+        input, select { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; box-sizing: border-box; }
+        input:focus, select:focus { outline: none; border-color: #38bdf8; }
+        button { width: 100%; padding: 14px; margin-top: 22px; background: #0284c7; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #0369a1; }
+        .status { margin-top: 16px; text-align: center; font-size: 14px; font-weight: bold; min-height: 20px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>📡 Cihaza IPTV Hesabı Gönder</h2>
+    
+    <label>Hedef Cihaz MAC Adresi (TV / Stick / Telefon)</label>
+    <input type="text" id="mac" placeholder="Örn: 00:1A:79:AB:CD:EF">
+
+    <label>Hesap Adı (TV'de Görünecek İsim)</label>
+    <input type="text" id="accName" placeholder="Örn: Spor Paketi">
+
+    <label>Bağlantı Türü</label>
+    <select id="mode" onchange="toggleFields()">
+        <option value="XTREAM">Xtream Codes (Sunucu + User + Pass)</option>
+        <option value="STALKER">Stalker Portal (Portal URL + MAC)</option>
+        <option value="M3U">M3U / M3U_Plus Linki</option>
+    </select>
+
+    <label id="urlLabel">Sunucu Adresi (URL)</label>
+    <input type="text" id="url" placeholder="http://ornek.com:8080">
+
+    <div id="userDiv">
+        <label id="userLabel">Kullanıcı Adı</label>
+        <input type="text" id="user" placeholder="Kullanıcı adı">
+    </div>
+
+    <div id="passDiv">
+        <label>Şifre</label>
+        <input type="text" id="pass" placeholder="Şifre">
+    </div>
+
+    <button onclick="sendAccount()">🚀 Cihaza Gönder</button>
+    <div class="status" id="status"></div>
+</div>
+
+<script>
+    function toggleFields() {
+        const mode = document.getElementById('mode').value;
+        const userDiv = document.getElementById('userDiv');
+        const passDiv = document.getElementById('passDiv');
+        const urlLabel = document.getElementById('urlLabel');
+        const userLabel = document.getElementById('userLabel');
+
+        if (mode === 'XTREAM') {
+            urlLabel.innerText = 'Sunucu Adresi (URL)';
+            userLabel.innerText = 'Kullanıcı Adı';
+            userDiv.classList.remove('hidden');
+            passDiv.classList.remove('hidden');
+        } else if (mode === 'STALKER') {
+            urlLabel.innerText = 'Stalker Portal Adresi';
+            userLabel.innerText = 'Portal MAC Adresi (00:1A:79:...)';
+            userDiv.classList.remove('hidden');
+            passDiv.classList.add('hidden');
+        } else {
+            urlLabel.innerText = 'Tam M3U / M3U_Plus Linki';
+            userDiv.classList.add('hidden');
+            passDiv.classList.add('hidden');
+        }
+    }
+
+    async function sendAccount() {
+        const status = document.getElementById('status');
+        const rawMac = document.getElementById('mac').value.trim();
+        const cleanMac = rawMac.replace(/:/g, '').replace(/-/g, '').toUpperCase();
+        const name = document.getElementById('accName').value.trim() || 'Uzaktan Hesap';
+        const mode = document.getElementById('mode').value;
+        const url = document.getElementById('url').value.trim();
+        const user = document.getElementById('user').value.trim();
+        const pass = document.getElementById('pass').value.trim();
+
+        if (!cleanMac || !url) {
+            status.style.color = '#f87171';
+            status.innerText = '❌ Lütfen Hedef Cihaz MAC ve Sunucu/Link alanlarını doldurun!';
+            return;
+        }
+
+        status.style.color = '#38bdf8';
+        status.innerText = '⏳ Cihaza gönderiliyor...';
+
+        const payload = {
+            target_mac: cleanMac,
+            accounts: [{
+                name: name,
+                mode: mode,
+                url: url,
+                user: mode === 'M3U' ? '' : user,
+                pass: mode === 'XTREAM' ? pass : ''
+            }]
+        };
+
+        try {
+            const topic = 'bugra_iptv_bridge_' + cleanMac;
+            const res = await fetch('https://ntfy.sh' + topic, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            if (res.ok) {
+                status.style.color = '#4ade80';
+                status.innerText = '✅ Gönderildi! TV/Telefon ekranında "Evet, Al" butonuna basın.';
+            } else {
+                status.style.color = '#f87171';
+                status.innerText = '❌ Sunucu hatası: ' + res.status;
+            }
+        } catch (e) {
+            status.style.color = '#f87171';
+            status.innerText = '❌ Bağlantı hatası: ' + e.message;
+        }
+    }
+</script>
+</body>
+</html>
