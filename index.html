@@ -127,7 +127,7 @@ else{document.getElementById("bForce").style.display="block";msg("Kontrol edilem
 async function sendNow(okMsg){
 var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
 var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:document.getElementById("url").value.trim(),user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
-var res=await fetch("https://ntfy.sh_"+mac,{method:"POST",body:JSON.stringify({target_mac:mac,accounts:[obj]})});
+"https://ntfy.sh_"+mac
 if(res.ok){document.getElementById("bForce").style.display="none";hist.unshift(obj);if(hist.length>15)hist.pop();localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();msg(okMsg||"Cihaza Gönderildi! Ekranda Evet Al basın.","#34d399");}
 else msg("Gönderim hatası!","#f87171");
 }
