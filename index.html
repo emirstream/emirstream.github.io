@@ -23,8 +23,10 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 .tab.act{background:#0ea5e9;color:#fff}
 .fld{margin-bottom:9px}
 .fld label{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
-.bsend{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
-.st{margin-top:10px;text-align:center;font-size:12px;font-weight:600;padding:9px;border-radius:9px;display:none}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.btest{padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#059669,#0d9488);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.bsend{padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.st{margin-top:10px;text-align:center;font-size:12px;font-weight:600;padding:10px;border-radius:9px;display:none;line-height:1.4}
 .hitem{background:#0f172a;border:1px solid #1e293b;border-radius:9px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
 .bmini{padding:5px 8px;border-radius:6px;font-size:11px;border:none;cursor:pointer;background:#1e3a8a;color:#93c5fd;margin-left:4px}
 .hid{display:none}
@@ -49,7 +51,10 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 <div class="fld"><label id="uLbl">Tam M3U Linki</label><input type="text" id="url" placeholder="http://sunucu:8080/get.php?..."></div>
 <div class="fld hid" id="uDiv"><label id="usrLbl">Kullanıcı Adı</label><input type="text" id="user"></div>
 <div class="fld hid" id="pDiv"><label>Şifre</label><input type="text" id="pass"></div>
-<button type="button" class="bsend" onclick="sendNow()">🚀 Cihaza Şimdi Gönder</button>
+<div class="btns">
+<button type="button" class="btest" onclick="testAndSend()">🔍 Test Et & Gönder</button>
+<button type="button" class="bsend" onclick="sendNow()">🚀 Direkt Gönder</button>
+</div>
 <div class="st" id="st"></div>
 </div>
 <div class="card hid" id="hCard">
@@ -96,17 +101,58 @@ var box=document.createElement("div");box.appendChild(b1);box.appendChild(b2);d.
 }
 function clrH(){hist=[];localStorage.removeItem("emir_hist");renHist();}
 function msg(t,col){var s=document.getElementById("st");s.style.display="block";s.style.color=col;s.style.background="#0f172a";s.innerHTML=t;}
-async function sendNow(){
+
+async function smartFetch(targetUrl){
+try{
+  var r=await fetch(targetUrl);
+  if(r.ok)return await r.text();
+}catch(e){}
+var px=["https:","","api.allorigins.win","raw?url="].join("/")+encodeURIComponent(targetUrl);
+var r2=await fetch(px);
+if(!r2.ok)throw new Error("Sunucu yanıt vermedi ("+r2.status+")");
+return await r2.text();
+}
+
+async function testAndSend(){
+var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
+var url=document.getElementById("url").value.trim();
+var usr=document.getElementById("user").value.trim();
+var pas=document.getElementById("pass").value.trim();
+if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
+msg("🔍 Hesap test ediliyor, lütfen bekleyin...","#38bdf8");
+try{
+  if(mode==="M3U"){
+    var txt=await smartFetch(url);
+    if(!txt.includes("#EXTM3U")&&!txt.includes("#EXTINF"))return msg("❌ M3U geçersiz veya süresi dolmuş! Gönderilmedi.","#f87171");
+    msg("✅ M3U Sağlam! Cihaza gönderiliyor...","#34d399");
+  }else if(mode==="XTREAM"){
+    if(!usr||!pas)return msg("Kullanıcı adı ve şifre girin!","#f87171");
+    var base=url.replace(/\/+$/,"");
+    var apiUrl=base+"/player_api.php?username="+encodeURIComponent(usr)+"&password="+encodeURIComponent(pas);
+    var resTxt=await smartFetch(apiUrl);
+    var data=JSON.parse(resTxt);
+    if(!data.user_info||data.user_info.auth!=1)return msg("❌ Xtream girişi hatalı! Gönderilmedi.","#f87171");
+    if(data.user_info.status!=="Active")return msg("❌ Hesap pasif ("+data.user_info.status+")! Gönderilmedi.","#f87171");
+    var exp=data.user_info.exp_date?new Date(data.user_info.exp_date*1000).toLocaleDateString("tr-TR"):"Sınırsız";
+    msg("✅ Hesap Aktif (Bitiş: "+exp+")! Cihaza gönderiliyor...","#34d399");
+  }else{
+    if(!usr)return msg("Portal MAC adresini girin!","#f87171");
+    var stBase=url.replace(/\/c\/?$/i,"").replace(/\/+$/,"");
+    var hsUrl=stBase+"/portal.php?type=stb&action=handshake&token=&JsHttpRequest=1-xml";
+    var stTxt=await smartFetch(hsUrl);
+    if(!stTxt.includes("token"))return msg("❌ Stalker portalı yanıt vermedi! Gönderilmedi.","#f87171");
+    msg("✅ Stalker Portalı Aktif! Cihaza gönderiliyor...","#34d399");
+  }
+  await sendNow(true);
+}catch(e){
+  msg("❌ Test Başarısız: "+e.message+" (Gönderilmedi)","#f87171");
+}
+}
+
+async function sendNow(fromTest){
 var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
 var url=document.getElementById("url").value.trim();
 if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
-msg("Gönderiliyor...","#38bdf8");
+if(!fromTest)msg("Gönderiliyor...","#38bdf8");
 var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
-var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));var res=await fetch(["https:","","ntfy.sh","bugra_iptv_bridge_"+mac].join("/"),{method:"POST",body:b64});
-if(res.ok){hist.unshift(obj);if(hist.length>15)hist.pop();localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();msg("✅ Cihaza Gönderildi! Ekranda Evet Al basın.","#34d399");}
-else msg("❌ Gönderim hatası!","#f87171");
-}
-renDev();renHist();
-</script>
-</body>
-</html>
+var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));
