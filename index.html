@@ -81,7 +81,6 @@
             display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
             background: rgba(15, 23, 42, 0.9); padding: 5px; border-radius: 11px;
             margin: 10px 0; border: 1px solid rgba(148, 163, 184, 0.2);
-            position: relative; z-index: 10;
         }
         .tab {
             padding: 9px 4px; text-align: center; border-radius: 8px;
@@ -145,7 +144,7 @@
         <div class="saved-devices" id="deviceList"></div>
         <div class="mac-row">
             <input type="text" id="mac" placeholder="MAC (Örn: 00:1A:79:AB:CD:EF)">
-            <button type="button" class="btn-small" id="btnSaveDevice">+ Kaydet</button>
+            <button type="button" class="btn-small" onclick="emirSaveDevice()">+ Kaydet</button>
         </div>
     </div>
 
@@ -153,9 +152,9 @@
         <div class="section-title"><span>📡 Hesap Bilgileri</span></div>
 
         <div class="tabs">
-            <button type="button" class="tab active" data-mode="M3U">M3U</button>
-            <button type="button" class="tab" data-mode="XTREAM">Xtream</button>
-            <button type="button" class="tab" data-mode="STALKER">Stalker</button>
+            <button type="button" class="tab active" id="tab-M3U" onclick="emirSetMode('M3U')">M3U</button>
+            <button type="button" class="tab" id="tab-XTREAM" onclick="emirSetMode('XTREAM')">Xtream</button>
+            <button type="button" class="tab" id="tab-STALKER" onclick="emirSetMode('STALKER')">Stalker</button>
         </div>
 
         <div class="field">
@@ -167,7 +166,7 @@
             <label id="urlLabel">Tam M3U / M3U_Plus Linki</label>
             <input type="text" id="url" placeholder="http://sunucu.com...">
             <div class="parse-bar" id="parseBar">
-                <button type="button" class="parse-link" id="btnParseM3u">✨ M3U Linkinden Xtream Bilgilerini Çöz</button>
+                <button type="button" class="parse-link" onclick="emirParseM3u()">✨ M3U Linkinden Xtream Bilgilerini Çöz</button>
             </div>
         </div>
 
@@ -181,48 +180,43 @@
             <input type="text" id="pass" placeholder="Şifre">
         </div>
 
-        <button type="button" class="btn-send" id="btnSend">🔍 Kontrol Et ve Cihaza Gönder</button>
-        <button type="button" class="btn-force" id="btnForce">⚠️ Yine de Zorla Gönder</button>
+        <button type="button" class="btn-send" onclick="emirVerifyAndSend()">🔍 Kontrol Et ve Cihaza Gönder</button>
+        <button type="button" class="btn-force" id="btnForce" onclick="emirDirectSend()">⚠️ Yine de Zorla Gönder</button>
         <div class="status" id="status"></div>
     </div>
 
     <div class="card hidden" id="historyCard">
         <div class="section-title">
             <span>🕒 Gönderim Geçmişi</span>
-            <span style="cursor:pointer; color:#94a3b8; font-size:10px;" id="btnClearHistory">Temizle</span>
+            <span style="cursor:pointer; color:#94a3b8; font-size:10px;" onclick="emirClearHistory()">Temizle</span>
         </div>
         <div id="historyList"></div>
     </div>
 </div>
 
 <script>
-    let currentMode = 'M3U';
-    let devices = [];
-    let historyList = [];
+    var emirCurrentMode = 'M3U';
+    var emirDevices = [];
+    var emirHistory = [];
 
     try {
-        devices = JSON.parse(localStorage.getItem('emir_devices') || '[]');
-        historyList = JSON.parse(localStorage.getItem('emir_history') || '[]');
+        emirDevices = JSON.parse(localStorage.getItem('emir_devices') || '[]');
+        emirHistory = JSON.parse(localStorage.getItem('emir_history') || '[]');
     } catch (e) {}
 
-    function setMode(mode) {
-        currentMode = mode;
+    function emirSetMode(mode) {
+        emirCurrentMode = mode;
         document.getElementById('btnForce').style.display = 'none';
-        document.querySelectorAll('.tab').forEach(function(t) {
-            if (t.getAttribute('data-mode') === mode) {
-                t.classList.add('active');
-            } else {
-                t.classList.remove('active');
-            }
-        });
+        var tabs = document.querySelectorAll('.tab');
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].classList.remove('active');
+        }
+        var activeTab = document.getElementById('tab-' + mode);
+        if (activeTab) activeTab.classList.add('active');
 
-        const userDiv = document.getElementById('userDiv');
-        const passDiv = document.getElementById('passDiv');
-        const urlLabel = document.getElementById('urlLabel');
-        const userLabel = document.getElementById('userLabel');
-        const parseBar = document.getElementById('parseBar');
-        const urlInput = document.getElementById('url');
-        const userInput = document.getElementById('user');
-
-        if (mode === 'M3U') {
-            urlLabel.innerText = 'Tam M3U / M3U_Plus Linki';
+        var userDiv = document.getElementById('userDiv');
+        var passDiv = document.getElementById('passDiv');
+        var urlLabel = document.getElementById('urlLabel');
+        var userLabel = document.getElementById('userLabel');
+        var parseBar = document.getElementById('parseBar');
+        var urlInput = document.getElementById('url');
