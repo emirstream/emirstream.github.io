@@ -17,7 +17,7 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 55%);
             color: var(--text);
             min-height: 100vh;
@@ -59,12 +59,8 @@
             cursor: pointer;
             display: flex; align-items: center; gap: 6px;
         }
-        .device-chip.active {
-            background: var(--primary); color: #fff; border-color: var(--primary);
-        }
-        .device-chip .del {
-            color: #fca5a5; font-weight: bold; padding: 0 3px; border-radius: 4px;
-        }
+        .device-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .device-chip .del { color: #fca5a5; font-weight: bold; padding: 0 4px; border-radius: 4px; }
         .mac-row { display: flex; gap: 6px; }
         input {
             width: 100%; padding: 9px 11px; border-radius: 10px;
@@ -86,7 +82,6 @@
             padding: 9px 4px; text-align: center; border-radius: 8px;
             font-size: 13px; font-weight: 700; color: var(--muted);
             cursor: pointer; border: none; background: transparent;
-            user-select: none; -webkit-tap-highlight-color: transparent;
         }
         .tab.active {
             background: linear-gradient(135deg, var(--primary), var(--accent));
@@ -138,13 +133,11 @@
     </div>
 
     <div class="card">
-        <div class="section-title">
-            <span>📺 Hedef Cihaz (MAC Adresi)</span>
-        </div>
+        <div class="section-title"><span>📺 Hedef Cihaz (MAC Adresi)</span></div>
         <div class="saved-devices" id="deviceList"></div>
         <div class="mac-row">
             <input type="text" id="mac" placeholder="MAC (Örn: 00:1A:79:AB:CD:EF)">
-            <button type="button" class="btn-small" onclick="emirSaveDevice()">+ Kaydet</button>
+            <button type="button" class="btn-small" id="btnSaveDev">+ Kaydet</button>
         </div>
     </div>
 
@@ -152,13 +145,13 @@
         <div class="section-title"><span>📡 Hesap Bilgileri</span></div>
 
         <div class="tabs">
-            <button type="button" class="tab active" id="tab-M3U" onclick="emirSetMode('M3U')">M3U</button>
-            <button type="button" class="tab" id="tab-XTREAM" onclick="emirSetMode('XTREAM')">Xtream</button>
-            <button type="button" class="tab" id="tab-STALKER" onclick="emirSetMode('STALKER')">Stalker</button>
+            <button type="button" class="tab active" id="tab-M3U">M3U</button>
+            <button type="button" class="tab" id="tab-XTREAM">Xtream</button>
+            <button type="button" class="tab" id="tab-STALKER">Stalker</button>
         </div>
 
         <div class="field">
-            <label>Hesap Adı (TV'de Görünecek İsim)</label>
+            <label>Hesap Adı (TV de Görünecek İsim)</label>
             <input type="text" id="accName" placeholder="Örn: Spor & Sinema">
         </div>
 
@@ -166,7 +159,7 @@
             <label id="urlLabel">Tam M3U / M3U_Plus Linki</label>
             <input type="text" id="url" placeholder="http://sunucu.com...">
             <div class="parse-bar" id="parseBar">
-                <button type="button" class="parse-link" onclick="emirParseM3u()">✨ M3U Linkinden Xtream Bilgilerini Çöz</button>
+                <button type="button" class="parse-link" id="btnParse">✨ M3U Linkinden Xtream Bilgilerini Çöz</button>
             </div>
         </div>
 
@@ -180,43 +173,51 @@
             <input type="text" id="pass" placeholder="Şifre">
         </div>
 
-        <button type="button" class="btn-send" onclick="emirVerifyAndSend()">🔍 Kontrol Et ve Cihaza Gönder</button>
-        <button type="button" class="btn-force" id="btnForce" onclick="emirDirectSend()">⚠️ Yine de Zorla Gönder</button>
+        <button type="button" class="btn-send" id="btnSend">🔍 Kontrol Et ve Cihaza Gönder</button>
+        <button type="button" class="btn-force" id="btnForce">⚠️ Yine de Zorla Gönder</button>
         <div class="status" id="status"></div>
     </div>
 
     <div class="card hidden" id="historyCard">
         <div class="section-title">
             <span>🕒 Gönderim Geçmişi</span>
-            <span style="cursor:pointer; color:#94a3b8; font-size:10px;" onclick="emirClearHistory()">Temizle</span>
+            <span style="cursor:pointer; color:#94a3b8; font-size:10px;" id="btnClear">Temizle</span>
         </div>
         <div id="historyList"></div>
     </div>
 </div>
 
 <script>
-    var emirCurrentMode = 'M3U';
-    var emirDevices = [];
-    var emirHistory = [];
+var emirCurrentMode = "M3U";
+var emirDevices = [];
+var emirHistory = [];
 
-    try {
-        emirDevices = JSON.parse(localStorage.getItem('emir_devices') || '[]');
-        emirHistory = JSON.parse(localStorage.getItem('emir_history') || '[]');
-    } catch (e) {}
+try {
+    emirDevices = JSON.parse(localStorage.getItem("emir_devices") || "[]");
+    emirHistory = JSON.parse(localStorage.getItem("emir_history") || "[]");
+} catch (e) {}
 
-    function emirSetMode(mode) {
-        emirCurrentMode = mode;
-        document.getElementById('btnForce').style.display = 'none';
-        var tabs = document.querySelectorAll('.tab');
-        for (var i = 0; i < tabs.length; i++) {
-            tabs[i].classList.remove('active');
-        }
-        var activeTab = document.getElementById('tab-' + mode);
-        if (activeTab) activeTab.classList.add('active');
+function emirSetMode(mode) {
+    emirCurrentMode = mode;
+    document.getElementById("btnForce").style.display = "none";
+    document.getElementById("tab-M3U").classList.remove("active");
+    document.getElementById("tab-XTREAM").classList.remove("active");
+    document.getElementById("tab-STALKER").classList.remove("active");
+    document.getElementById("tab-" + mode).classList.add("active");
 
-        var userDiv = document.getElementById('userDiv');
-        var passDiv = document.getElementById('passDiv');
-        var urlLabel = document.getElementById('urlLabel');
-        var userLabel = document.getElementById('userLabel');
-        var parseBar = document.getElementById('parseBar');
-        var urlInput = document.getElementById('url');
+    var userDiv = document.getElementById("userDiv");
+    var passDiv = document.getElementById("passDiv");
+    var urlLabel = document.getElementById("urlLabel");
+    var userLabel = document.getElementById("userLabel");
+    var parseBar = document.getElementById("parseBar");
+    var urlInput = document.getElementById("url");
+    var userInput = document.getElementById("user");
+
+    if (mode === "M3U") {
+        urlLabel.innerText = "Tam M3U / M3U_Plus Linki";
+        urlInput.placeholder = "http://sunucu.com...";
+        userDiv.classList.add("hidden");
+        passDiv.classList.add("hidden");
+        parseBar.classList.remove("hidden");
+    } else if (mode === "XTREAM") {
+        urlLabel.innerText = "Sunucu Adresi (URL)";
