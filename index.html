@@ -23,8 +23,7 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 .tab.act{background:#0ea5e9;color:#fff}
 .fld{margin-bottom:9px}
 .fld label{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
-.bsend{width:100%;padding:12px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
-.bforce{width:100%;padding:9px;border:1px solid #f59e0b;border-radius:9px;background:#451a03;color:#fbbf24;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;display:none}
+.bsend{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#0ea5e9,#4f46e5);color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px}
 .st{margin-top:10px;text-align:center;font-size:12px;font-weight:600;padding:9px;border-radius:9px;display:none}
 .hitem{background:#0f172a;border:1px solid #1e293b;border-radius:9px;padding:8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
 .bmini{padding:5px 8px;border-radius:6px;font-size:11px;border:none;cursor:pointer;background:#1e3a8a;color:#93c5fd;margin-left:4px}
@@ -50,8 +49,7 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 <div class="fld"><label id="uLbl">Tam M3U Linki</label><input type="text" id="url" placeholder="http://sunucu:8080/get.php?..."></div>
 <div class="fld hid" id="uDiv"><label id="usrLbl">Kullanıcı Adı</label><input type="text" id="user"></div>
 <div class="fld hid" id="pDiv"><label>Şifre</label><input type="text" id="pass"></div>
-<button type="button" class="bsend" onclick="checkSend()">🔍 Kontrol Et ve Gönder</button>
-<button type="button" class="bforce" id="bForce" onclick="sendNow()">⚠️ Yine de Zorla Gönder</button>
+<button type="button" class="bsend" onclick="sendNow()">🚀 Cihaza Şimdi Gönder</button>
 <div class="st" id="st"></div>
 </div>
 <div class="card hid" id="hCard">
@@ -62,7 +60,7 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 <script>
 var mode="M3U",devs=JSON.parse(localStorage.getItem("emir_devs")||"[]"),hist=JSON.parse(localStorage.getItem("emir_hist")||"[]");
 function setM(m){
-mode=m;document.getElementById("bForce").style.display="none";
+mode=m;
 document.getElementById("t-M3U").className="tab"+(m==="M3U"?" act":"");
 document.getElementById("t-XTREAM").className="tab"+(m==="XTREAM"?" act":"");
 document.getElementById("t-STALKER").className="tab"+(m==="STALKER"?" act":"");
@@ -98,38 +96,15 @@ var box=document.createElement("div");box.appendChild(b1);box.appendChild(b2);d.
 }
 function clrH(){hist=[];localStorage.removeItem("emir_hist");renHist();}
 function msg(t,col){var s=document.getElementById("st");s.style.display="block";s.style.color=col;s.style.background="#0f172a";s.innerHTML=t;}
-async function getP(u){
-var ps=["https://allorigins.win"+encodeURIComponent(u),"https://corsproxy.io?"+encodeURIComponent(u)];
-for(var i=0;i<ps.length;i++){try{var r=await fetch(ps[i]);if(r.ok)return await r.text();}catch(e){}}return null;
-}
-async function checkSend(){
+async function sendNow(){
 var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
-var url=document.getElementById("url").value.trim().replace(/\/+$/,"");
-var usr=document.getElementById("user").value.trim(),pwd=document.getElementById("pass").value.trim();
-document.getElementById("bForce").style.display="none";
+var url=document.getElementById("url").value.trim();
 if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
-msg("Kontrol ediliyor...","#38bdf8");
-if(mode==="XTREAM"){
-var txt=await getP(url+"/player_api.php?username="+encodeURIComponent(usr)+"&password="+encodeURIComponent(pwd));
-if(!txt){document.getElementById("bForce").style.display="block";return msg("Sunucu yanıt vermedi. Zorla gönderebilirsiniz.","#fbbf24");}
-try{var j=JSON.parse(txt);if(j.user_info&&j.user_info.auth==1&&j.user_info.status==="Active"){
-var exp=j.user_info.exp_date&&j.user_info.exp_date!=="null"?new Date(parseInt(j.user_info.exp_date)*1000).toLocaleDateString("tr-TR"):"Sınırsız";
-await sendNow("AKTİF (Bitiş: "+exp+") - Cihaza Gönderildi!");
-}else{document.getElementById("bForce").style.display="block";msg("HESAP PASİF VEYA HATALI!","#f87171");}}catch(e){document.getElementById("bForce").style.display="block";msg("Geçersiz yanıt!","#f87171");}
-}else if(mode==="M3U"){
-var m=await getP(url);if(m&&m.indexOf("#EXTM3U")!==-1)await sendNow("M3U AKTİF - Cihaza Gönderildi!");
-else{document.getElementById("bForce").style.display="block";msg("M3U ÇALIŞMIYOR!","#f87171");}
-}else{
-var p=await getP(url);if(p!==null)await sendNow("STALKER AKTİF - Cihaza Gönderildi!");
-else{document.getElementById("bForce").style.display="block";msg("Kontrol edilemedi. Zorla gönderebilirsiniz.","#fbbf24");}
-}
-}
-async function sendNow(okMsg){
-var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
-var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:document.getElementById("url").value.trim(),user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
-var res=await fetch("https://ntfy.sh/bugra_iptv_bridge_"+mac,{method:"POST",body:JSON.stringify({target_mac:mac,accounts:[obj]})});
-if(res.ok){document.getElementById("bForce").style.display="none";hist.unshift(obj);if(hist.length>15)hist.pop();localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();msg(okMsg||"Cihaza Gönderildi! Ekranda Evet Al basın.","#34d399");}
-else msg("Gönderim hatası!","#f87171");
+msg("Gönderiliyor...","#38bdf8");
+var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
+var res=await fetch("https://ntfy.sh_"+mac,{method:"POST",body:JSON.stringify({target_mac:mac,accounts:[obj]})});
+if(res.ok){hist.unshift(obj);if(hist.length>15)hist.pop();localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();msg("✅ Cihaza Gönderildi! Ekranda Evet Al basın.","#34d399");}
+else msg("❌ Gönderim hatası!","#f87171");
 }
 renDev();renHist();
 </script>
