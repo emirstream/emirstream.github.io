@@ -151,3 +151,10 @@ var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode
 var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));
 var res=await fetch(["https:","","ntfy.sh","bugra_iptv_bridge_"+mac].join("/"),{method:"POST",body:b64});
 if(res.ok){
+hist.unshift(obj);if(hist.length>15)hist.pop();localStorage.setItem("emir_hist",JSON.stringify(hist));renHist();
+msg(fromTest?"✅ Hesap Sağlam & Cihaza Gönderildi! Ekranda Evet Al basın.":"✅ Cihaza Gönderildi! Ekranda Evet Al basın.","#34d399");
+}else{msg("❌ Gönderim hatası (Kod: "+res.status+")","#f87171");}
+}catch(e){msg("❌ Ağ hatası: "+e.message,"#f87171");}
+}
+renDev();renHist();
+document.write(["","script>","body>","html>"].join("</"));
