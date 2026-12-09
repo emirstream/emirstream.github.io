@@ -108,9 +108,15 @@
             transition: transform 0.15s;
         }
         .btn-send:active { transform: scale(0.98); }
+        .btn-force {
+            width: 100%; padding: 9px; border: 1px solid rgba(245, 158, 11, 0.5);
+            border-radius: 10px; background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24; font-size: 12px; font-weight: 700; cursor: pointer;
+            margin-top: 8px; display: none;
+        }
         .status {
             margin-top: 10px; text-align: center; font-size: 12px; font-weight: 600;
-            padding: 8px; border-radius: 9px; display: none;
+            padding: 9px; border-radius: 9px; display: none; line-height: 1.4;
         }
         .history-item {
             background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(148, 163, 184, 0.15);
@@ -136,7 +142,7 @@
 <div class="container">
     <div class="header">
         <div class="logo">⚡ EMIRSTREAM CLOUD</div>
-        <div class="subtitle">TV, Stick ve Telefonlara Anında Hesap Gönder</div>
+        <div class="subtitle">Otomatik Hesap Testi & Anında Cihaz Aktarımı</div>
     </div>
 
     <div class="card">
@@ -182,7 +188,8 @@
             <input type="text" id="pass" placeholder="Şifre">
         </div>
 
-        <button class="btn-send" onclick="sendAccount()">🚀 Cihaza Şimdi Gönder</button>
+        <button class="btn-send" onclick="verifyAndSend()">🔍 Kontrol Et ve Cihaza Gönder</button>
+        <button class="btn-force" id="btnForce" onclick="directSend()">⚠️ Yine de Zorla Gönder</button>
         <div class="status" id="status"></div>
     </div>
 
@@ -202,6 +209,7 @@
 
     function setMode(mode) {
         currentMode = mode;
+        document.getElementById('btnForce').style.display = 'none';
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.getElementById('tab-' + mode).classList.add('active');
 
@@ -209,14 +217,3 @@
         const passDiv = document.getElementById('passDiv');
         const urlLabel = document.getElementById('urlLabel');
         const userLabel = document.getElementById('userLabel');
-        const parseBar = document.getElementById('parseBar');
-
-        if (mode === 'XTREAM') {
-            urlLabel.innerText = 'Sunucu Adresi (URL)';
-            document.getElementById('url').placeholder = 'http://sunucu.com:8080';
-            userLabel.innerText = 'Kullanıcı Adı';
-            document.getElementById('user').placeholder = 'Kullanıcı adı';
-            userDiv.classList.remove('hidden');
-            passDiv.classList.remove('hidden');
-            parseBar.classList.remove('hidden');
-        } else if (mode === 'STALKER') {
