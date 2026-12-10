@@ -102,12 +102,22 @@ var box=document.createElement("div");box.appendChild(b1);box.appendChild(b2);d.
 function clrH(){hist=[];localStorage.removeItem("emir_hist");renHist();}
 function msg(t,col){var s=document.getElementById("st");s.style.display="block";s.style.color=col;s.style.background="#0f172a";s.innerHTML=t;}
 async function smartFetch(targetUrl){
-try{var r=await fetch(targetUrl);if(r.ok)return await r.text();}catch(e){}
-var px=["https:","","api.allorigins.win","raw?url="].join("/")+encodeURIComponent(targetUrl);
-var r2=await fetch(px);
-if(!r2.ok)throw new Error("Sunucu yanıt vermedi ("+r2.status+")");
-return await r2.text();
+var proxies=[
+  ["https:","","https://codetabs.com","v1","proxy?quest="].join("/")+encodeURIComponent(targetUrl),
+  ["https:","","corsproxy.io","?"].join("/")+encodeURIComponent(targetUrl)
+];
+for(var i=0;i<proxies.length;i++){
+  try{
+    var r=await fetch(proxies[i]);
+    if(r.ok){
+      var t=await r.text();
+      if(t&&t.length>5)return t;
+    }
+  }catch(e){}
 }
+throw new Error("Sunucuya ulaşılamadı veya engel var");
+}
+
 async function testAndSend(){
 var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
 var url=document.getElementById("url").value.trim();
