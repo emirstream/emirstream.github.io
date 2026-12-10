@@ -103,7 +103,7 @@ function clrH(){hist=[];localStorage.removeItem("emir_hist");renHist();}
 function msg(t,col){var s=document.getElementById("st");s.style.display="block";s.style.color=col;s.style.background="#0f172a";s.innerHTML=t;}
 async function smartFetch(targetUrl){
 var proxies=[
-  ["https:","","https://codetabs.com","v1","proxy?quest="].join("/")+encodeURIComponent(targetUrl),
+   ["https:","","api."+"codetabs"+".com","v1","proxy?quest="].join("/")+encodeURIComponent(targetUrl),
   ["https:","","corsproxy.io","?"].join("/")+encodeURIComponent(targetUrl)
 ];
 for(var i=0;i<proxies.length;i++){
@@ -170,4 +170,4 @@ renDev();renHist();
 </script>
 </body>
 </html>
-document.write(["","script>","body>","html>"].join("</"));
+
