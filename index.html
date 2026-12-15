@@ -49,10 +49,12 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 <button type="button" class="tab" id="t-STALKER" onclick="setM('STALKER')">Stalker</button>
 </div>
 <div class="fld"><label>Hesap Adı</label><input type="text" id="accName" placeholder="Örn: Spor Paketi"></div>
- <div class="fld"><label>Kategori (İsteğe Bağlı)</label><input type="text" id="accCat" list="catList" placeholder="Seçin veya yazın (Örn: Spor, Ulusal)"><datalist id="catList"><option value="Ulusal"><option value="Spor"><option value="Film & Dizi"><option value="Belgesel"><option value="Haber"><option value="Çocuk"></datalist></div>
+
 <div class="fld"><label id="uLbl">Tam M3U Linki</label><input type="text" id="url" placeholder="http://sunucu:8080/get.php?..."></div>
 <div class="fld hid" id="uDiv"><label id="usrLbl">Kullanıcı Adı</label><input type="text" id="user"></div>
 <div class="fld hid" id="pDiv"><label>Şifre</label><input type="text" id="pass"></div>
+ <button type="button" class="bfetch" id="btnFetch" onclick="fetchCats()">📂 Kategorileri Getir (İsteğe Bağlı Seçim)</button>
+<div class="cbox hid" id="catBox"><div class="ttl"><span>SEÇİLİ KATEGORİLER (<span id="selCnt">0</span>)</span><span style="cursor:pointer" onclick="togAllCats()">Tümünü Seç/Kaldır</span></div><div class="cgrid" id="catGrid"></div></div>
 <div class="btns">
 <button type="button" class="btest" onclick="testAndSend()">🔍 Test Et & Gönder</button>
 <button type="button" class="bsend" onclick="sendNow(false)">🚀 Direkt Gönder</button>
