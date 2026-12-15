@@ -49,7 +49,6 @@ input{width:100%;padding:9px;border-radius:9px;border:1px solid #334155;backgrou
 <button type="button" class="tab" id="t-STALKER" onclick="setM('STALKER')">Stalker</button>
 </div>
 <div class="fld"><label>Hesap Adı</label><input type="text" id="accName" placeholder="Örn: Spor Paketi"></div>
-
 <div class="fld"><label id="uLbl">Tam M3U Linki</label><input type="text" id="url" placeholder="http://sunucu:8080/get.php?..."></div>
 <div class="fld hid" id="uDiv"><label id="usrLbl">Kullanıcı Adı</label><input type="text" id="user"></div>
 <div class="fld hid" id="pDiv"><label>Şifre</label><input type="text" id="pass"></div>
@@ -121,6 +120,43 @@ for(var i=0;i<proxies.length;i++){
 }
 throw new Error("Sunucuya ulaşılamadı veya engel var");
 }
+var selCats=[];
+async function fetchCats(){
+var url=document.getElementById("url").value.trim(),usr=document.getElementById("user").value.trim(),pas=document.getElementById("pass").value.trim();
+if(!url)return msg("Önce URL girin!","#f87171");
+if(mode==="STALKER")return msg("Stalker için kategoriler cihazda otomatik açılır.","#fbbf24");
+msg("📂 Kategoriler çekiliyor, lütfen bekleyin...","#38bdf8");
+try{
+var cats=[];
+if(mode==="M3U"){
+var txt=await smartFetch(url),m,re=/group-title="([^"]+)"/g,set={};
+while((m=re.exec(txt))!==null){var g=m[1].trim();if(g&&!set[g]){set[g]=1;cats.push(g);}}
+}else if(mode==="XTREAM"){
+if(!usr||!pas)return msg("Kullanıcı adı ve şifre girin!","#f87171");
+var base=url.replace(/\/+$/,"");
+var res=await smartFetch(base+"/player_api.php?username="+encodeURIComponent(usr)+"&password="+encodeURIComponent(pas)+"&action=get_live_categories");
+var arr=JSON.parse(res);
+if(Array.isArray(arr))arr.forEach(function(c){if(c.category_name)cats.push(c.category_name.trim());});
+}
+if(!cats.length)return msg("Kategori bulunamadı veya sunucu engelledi.","#f87171");
+selCats=cats.slice();renCatBox(cats);msg("✅ "+cats.length+" kategori bulundu! İstemediklerinizi çıkarıp gönderebilirsiniz.","#34d399");
+}catch(e){msg("❌ Kategoriler çekilemedi: "+e.message,"#f87171");}
+}
+function renCatBox(cats){
+var box=document.getElementById("catBox"),grid=document.getElementById("catGrid");
+box.classList.remove("hid");grid.innerHTML="";
+cats.forEach(function(c){
+var ch=document.createElement("div");ch.className="cchip"+(selCats.indexOf(c)>-1?" sel":"");ch.innerText=c;
+ch.onclick=function(){var idx=selCats.indexOf(c);if(idx>-1)selCats.splice(idx,1);else selCats.push(c);renCatBox(cats);};
+grid.appendChild(ch);
+});
+document.getElementById("selCnt").innerText=selCats.length;
+}
+function togAllCats(){
+var chips=document.querySelectorAll("#catGrid .cchip"),all=[];
+chips.forEach(function(el){all.push(el.innerText);});
+selCats=selCats.length===all.length?[]:all;renCatBox(all);
+}
 
 async function testAndSend(){
 var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
@@ -161,7 +197,8 @@ var url=document.getElementById("url").value.trim();
 if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
 if(!fromTest)msg("Gönderiliyor...","#38bdf8");
 try{
-var obj={name:document.getElementById("accName").value.trim()||"EmirStream",category:document.getElementById("accCat").value.trim(),mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="M3U"?"":document.getElementById("pass").value.trim()};
+var obj={name:document.getElementById("accName").value.trim()||"EmirStream",categories:selCats,mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="M3U"?"":document.getElementById("pass").value.trim()};
+
 var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));
 var res=await fetch(["https:","","ntfy.sh","bugra_iptv_bridge_"+mac].join("/"),{method:"POST",body:b64});
 if(res.ok){
