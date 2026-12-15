@@ -158,7 +158,7 @@ var url=document.getElementById("url").value.trim();
 if(!mac||!url)return msg("MAC ve URL doldurun!","#f87171");
 if(!fromTest)msg("Gönderiliyor...","#38bdf8");
 try{
-var obj={name:document.getElementById("accName").value.trim()||"EmirStream",mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="XTREAM"?document.getElementById("pass").value.trim():""};
+var obj={name:document.getElementById("accName").value.trim()||"EmirStream",category:document.getElementById("accCat").value.trim(),mode:mode,url:url,user:mode==="M3U"?"":document.getElementById("user").value.trim(),pass:mode==="M3U"?"":document.getElementById("pass").value.trim()};
 var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,accounts:[obj]}))));
 var res=await fetch(["https:","","ntfy.sh","bugra_iptv_bridge_"+mac].join("/"),{method:"POST",body:b64});
 if(res.ok){
