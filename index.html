@@ -121,27 +121,42 @@ for(var i=0;i<proxies.length;i++){
 throw new Error("Sunucuya ulaşılamadı veya engel var");
 }
 var selCats=[];
+var selCats=[];
 async function fetchCats(){
+var mac=document.getElementById("mac").value.replace(/[:\-]/g,"").trim().toUpperCase();
 var url=document.getElementById("url").value.trim(),usr=document.getElementById("user").value.trim(),pas=document.getElementById("pass").value.trim();
-if(!url)return msg("Önce URL girin!","#f87171");
-if(mode==="STALKER")return msg("Stalker için kategoriler cihazda otomatik açılır.","#fbbf24");
-msg("📂 Kategoriler çekiliyor, lütfen bekleyin...","#38bdf8");
+if(!mac||!url)return msg("Önce MAC ve URL girin!","#f87171");
+msg("📂 Cihaz üzerinden kategoriler çekiliyor...","#38bdf8");
+var reqId="req_"+Date.now();
+var reqObj={action:"FETCH_CATS",reqId:reqId,mode:mode,url:url,user:usr,pass:pas};
+var b64=btoa(unescape(encodeURIComponent(JSON.stringify({target_mac:mac,req:reqObj}))));
 try{
-var cats=[];
-if(mode==="M3U"){
-var txt=await smartFetch(url),m,re=/group-title="([^"]+)"/g,set={};
-while((m=re.exec(txt))!==null){var g=m[1].trim();if(g&&!set[g]){set[g]=1;cats.push(g);}}
-}else if(mode==="XTREAM"){
-if(!usr||!pas)return msg("Kullanıcı adı ve şifre girin!","#f87171");
-var base=url.replace(/\/+$/,"");
-var res=await smartFetch(base+"/player_api.php?username="+encodeURIComponent(usr)+"&password="+encodeURIComponent(pas)+"&action=get_live_categories");
-var arr=JSON.parse(res);
-if(Array.isArray(arr))arr.forEach(function(c){if(c.category_name)cats.push(c.category_name.trim());});
+await fetch(["https:","","ntfy.sh","bugra_iptv_bridge_"+mac].join("/"),{method:"POST",body:b64});
+var res=await fetch(["https:","","ntfy.sh","bugra_iptv_res_"+reqId,"json?poll=1&since=30s"].join("/"));
+var txt=await res.text(),lines=txt.trim().split("\n"),cats=null;
+for(var i=lines.length-1;i>=0;i--){
+try{var j=JSON.parse(lines[i]);if(j.message){var d=JSON.parse(decodeURIComponent(escape(atob(j.message))));if(d.cats){cats=d.cats;break;}}}catch(e){}
 }
-if(!cats.length)return msg("Kategori bulunamadı veya sunucu engelledi.","#f87171");
-selCats=cats.slice();renCatBox(cats);msg("✅ "+cats.length+" kategori bulundu! İstemediklerinizi çıkarıp gönderebilirsiniz.","#34d399");
-}catch(e){msg("❌ Kategoriler çekilemedi: "+e.message,"#f87171");}
+if(!cats){
+msg("⏳ Cihazdan yanıt bekleniyor...","#fbbf24");
+var res2=await fetch(["https:","","ntfy.sh","bugra_iptv_res_"+reqId,"json"].join("/"));
+var reader=res2.body.getReader(),dec=new TextDecoder(),buf="";
+var t0=Date.now();
+while(Date.now()-t0<15000){
+var rd=await reader.read();if(rd.done)break;
+buf+=dec.decode(rd.value,{stream:true});
+var lns=buf.split("\n");
+for(var k=0;k<lns.length;k++){
+try{var j2=JSON.parse(lns[k]);if(j2.message){var d2=JSON.parse(decodeURIComponent(escape(atob(j2.message))));if(d2.cats){cats=d2.cats;reader.cancel();break;}}}catch(e){}
 }
+if(cats)break;
+}
+}
+if(!cats||!cats.length)return msg("❌ Cihaz yanıt vermedi (Uygulama açık olmalı) veya kategori yok.","#f87171");
+selCats=cats.slice();renCatBox(cats);msg("✅ "+cats.length+" kategori cihazdan alındı!","#34d399");
+}catch(e){msg("❌ Hata: "+e.message,"#f87171");}
+}
+
 function renCatBox(cats){
 var box=document.getElementById("catBox"),grid=document.getElementById("catGrid");
 box.classList.remove("hid");grid.innerHTML="";
